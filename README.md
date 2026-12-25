@@ -3,7 +3,7 @@
 A fully functional Minecraft launcher for Windows. TypeScript + Electron + React, with a
 Y2K chrome / hot-rod flame / glitch-skull visual identity taken from the JEDD reference artwork.
 
-![aesthetic](src/renderer/src/assets/skull.png)
+
 
 ## Download
 
