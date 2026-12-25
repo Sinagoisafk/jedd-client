@@ -1,0 +1,724 @@
+/* ==========================================================================
+   JEDD account modal — branded Microsoft browser sign-in + offline accounts
+   ========================================================================== */
+
+.jl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background:
+    radial-gradient(640px 420px at 18% 12%, rgba(208, 31, 46, 0.16), transparent 62%),
+    radial-gradient(640px 420px at 82% 88%, rgba(42, 79, 228, 0.18), transparent 62%),
+    rgba(3, 3, 6, 0.74);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: modal-overlay-in 0.14s ease-out both;
+}
+
+.jl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(19, 19, 29, 0.94) 0%, rgba(8, 8, 13, 0.97) 100%);
+  box-shadow:
+    0 36px 90px -28px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  animation: modal-card-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+.jl-card::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 0;
+  height: 1px;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  pointer-events: none;
+}
+
+.jl-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.jl-aura::before,
+.jl-aura::after {
+  content: '';
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.32;
+}
+.jl-aura::before {
+  top: -130px;
+  left: -90px;
+  background: #d01f2e;
+}
+.jl-aura::after {
+  top: -120px;
+  right: -100px;
+  background: #2a4fe4;
+}
+
+/* ---- top bar ---- */
+.jl-topbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 0 18px;
+}
+.jl-top-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #6e7684;
+}
+.jl-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #8b93a3;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease,
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jl-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7f9fb;
+}
+.jl-close:active {
+  transform: scale(0.92);
+}
+
+/* ---- brand hero ---- */
+.jl-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 14px;
+  text-align: center;
+}
+.jl-emblem {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.16), transparent 46%),
+    linear-gradient(145deg, rgba(208, 31, 46, 0.36), rgba(14, 14, 22, 0.9) 50%, rgba(42, 79, 228, 0.4));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 28px -14px rgba(0, 0, 0, 0.9),
+    0 0 26px -8px rgba(255, 255, 255, 0.18);
+}
+.jl-wordmark {
+  margin-top: 10px;
+  padding-left: 0.2em;
+  font-size: 33px;
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+.jl-tagline {
+  margin-top: 6px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #6e7684;
+}
+
+/* ---- method tabs ---- */
+.jl-tabs {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 24px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.36);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.jl-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8b93a3;
+  transition:
+    color 0.14s ease,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+.jl-tab:hover {
+  color: #c9cfda;
+}
+.jl-tab:active {
+  transform: scale(0.985);
+}
+.jl-tab--active {
+  color: #f7f9fb;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+.jl-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 24px;
+  height: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff4d5a, #5b78ff);
+  box-shadow: 0 0 8px rgba(255, 77, 90, 0.55);
+}
+
+/* ---- body / panels ---- */
+.jl-body {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 24px 20px;
+  overscroll-behavior: contain;
+}
+.jl-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pane-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.jl-panel--center {
+  align-items: stretch;
+}
+.jl-panel--left {
+  gap: 12px;
+}
+.jl-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+}
+.jl-lead--left {
+  text-align: left;
+}
+.jl-title {
+  margin: 0;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f7f9fb;
+  text-shadow:
+    -1px 0 0 rgba(208, 31, 46, 0.32),
+    1px 0 0 rgba(42, 79, 228, 0.32);
+}
+.jl-sub {
+  max-width: 348px;
+  margin: 0 auto;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #a9b1bf;
+}
+.jl-lead--left .jl-sub {
+  max-width: none;
+  margin-left: 0;
+}
+
+/* ---- waiting for browser ---- */
+.jl-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 2px auto 0;
+}
+.jl-orb::before,
+.jl-orb::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: jl-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.jl-orb::after {
+  animation-delay: 1.2s;
+}
+.jl-orb-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(145deg, rgba(208, 31, 46, 0.38), rgba(14, 14, 22, 0.92) 50%, rgba(42, 79, 228, 0.42));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 26px -12px rgba(0, 0, 0, 0.9),
+    0 0 26px -8px rgba(255, 255, 255, 0.2);
+}
+@keyframes jl-ripple {
+  0% {
+    transform: scale(0.62);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.jl-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.jl-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6e7684;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.jl-step-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+}
+.jl-step--active {
+  color: #f7f9fb;
+}
+.jl-step--active .jl-step-icon {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(145deg, rgba(208, 31, 46, 0.55), rgba(42, 79, 228, 0.55));
+  box-shadow: 0 0 14px -4px rgba(255, 255, 255, 0.4);
+}
+.jl-step-link {
+  flex: 1;
+  max-width: 26px;
+  height: 1px;
+  margin: 0 7px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+}
+
+/* ---- actions / notes ---- */
+.jl-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+.jl-actions .jl-primary {
+  flex: 1;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+.jl-actions .jl-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+}
+.jl-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #6e7684;
+  text-align: center;
+}
+.jl-note--left {
+  justify-content: flex-start;
+  text-align: left;
+}
+.jl-note-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #5f6674;
+}
+
+/* ---- error state ---- */
+.jl-state-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border-radius: 14px;
+  border: 1px solid;
+}
+.jl-state-icon--error {
+  border-color: rgba(208, 31, 46, 0.45);
+  background: radial-gradient(circle at 30% 25%, rgba(208, 31, 46, 0.28), rgba(0, 0, 0, 0.3));
+  color: #ff9aa2;
+  box-shadow: 0 0 28px -8px rgba(208, 31, 46, 0.6);
+}
+.jl-error-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(208, 31, 46, 0.42);
+  background: rgba(208, 31, 46, 0.1);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #ffb3b8;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.jl-error-box--inline {
+  margin-top: 8px;
+}
+
+/* ---- offline accounts ---- */
+.jl-label {
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8b93a3;
+}
+.jl-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jl-saved-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jl-saved-hint {
+  font-size: 10px;
+  color: #6e7684;
+}
+.jl-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 148px;
+  overflow-y: auto;
+  padding-right: 2px;
+  overscroll-behavior: contain;
+}
+.jl-account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+.jl-account:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.035);
+}
+.jl-account--active {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(90deg, rgba(208, 31, 46, 0.15), rgba(255, 255, 255, 0.03) 50%, rgba(42, 79, 228, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.jl-account-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.jl-account-main:hover .jl-account-name {
+  color: #fff;
+}
+.jl-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(145deg, rgba(208, 31, 46, 0.62), rgba(42, 79, 228, 0.62));
+  font-family: Anton, Impact, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.jl-avatar--img {
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.05);
+  image-rendering: pixelated;
+}
+.jl-account-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #e6eaf0;
+  transition: color 0.12s ease;
+}
+.jl-account-badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+.jl-account-badge--msa {
+  border-color: rgba(42, 79, 228, 0.5);
+  background: rgba(42, 79, 228, 0.14);
+  color: #b8c4ff;
+}
+.jl-account-badge--offline {
+  border-color: rgba(208, 31, 46, 0.45);
+  background: rgba(208, 31, 46, 0.12);
+  color: #ffb3b8;
+}
+.jl-account-check {
+  flex-shrink: 0;
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+}
+.jl-account-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: #6e7684;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease,
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jl-account-remove:hover {
+  color: #ff9aa2;
+  background: rgba(208, 31, 46, 0.14);
+}
+.jl-account-remove:active {
+  transform: scale(0.92);
+}
+.jl-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jl-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.jl-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.jl-input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6e7684;
+  pointer-events: none;
+}
+.jl-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 33px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  color: #e6eaf0;
+  font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  font-size: 12.5px;
+  outline: none;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+.jl-input::placeholder {
+  color: #6e7684;
+}
+.jl-input:focus {
+  border-color: rgba(201, 207, 218, 0.55);
+  background: rgba(0, 0, 0, 0.46);
+  box-shadow: 0 0 0 3px rgba(160, 170, 255, 0.1);
+}
+.jl-play-btn {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+.jl-play-btn:disabled {
+  opacity: 0.62;
+}
+
+/* ---- footer ---- */
+.jl-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5f6674;
+  white-space: nowrap;
+}
+.jl-foot-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #3a3a45;
+}
+
+@media (max-height: 640px) {
+  .jl-hero {
+    padding-bottom: 10px;
+  }
+  .jl-emblem {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .jl-wordmark {
+    margin-top: 8px;
+    font-size: 28px;
+  }
+  .jl-body {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jl-card,
+  .jl-panel {
+    animation-duration: 0.001ms !important;
+  }
+  .jl-orb::before,
+  .jl-orb::after {
+    animation: none !important;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "jedd-launcher",
+  "productName": "JEDD",
+  "version": "0.1.0",
+  "description": "JEDD — A Minecraft launcher.",
+  "main": "out/main/index.js",
+  "author": "JEDD",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder --win",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "extract-zip": "^2.0.1"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.1",
+    "@fontsource/anton": "^5.1.0",
+    "@fontsource/saira-condensed": "^5.1.0",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^3.1.0",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.462.0",
+    "postcss": "^8.4.49",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.3.5",
+    "vite-plugin-svgr": "^5.2.0"
+  },
+  "build": {
+    "appId": "com.jedd.launcher",
+    "productName": "JEDD",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "JEDD-Setup-${version}.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "resources/game-icon.ps1",
+        "to": "game-icon.ps1"
+      }
+    ]
+  },
+  "overrides": {}
+}

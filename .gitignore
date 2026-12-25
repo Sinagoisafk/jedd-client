@@ -1,0 +1,26 @@
+node_modules/
+out/
+release/
+*.log
+.DS_Store
+
+# Dependencies and generated files
+node_modules/
+out/
+release/
+dist/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store

@@ -1,0 +1,1810 @@
+/* ==========================================================================
+   Dashboard styles for the five redesigned sections
+   (Active Profile, Launch, Latest Release, Installed Versions, Offline Accounts)
+   ========================================================================== */
+
+.jd-stage {
+  min-height: 0;
+}
+
+.jd-dashboard {
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jd-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  grid-template-areas:
+    'active latest'
+    'launch installed';
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* On taller windows the five sections stretch to fill the available height,
+   so large/full-screen windows never leave an empty band at the bottom.
+   The grid rows share the extra space (top row lighter, action row heavier),
+   while the window still scrolls if content ever needs more room. */
+@media (min-height: 820px) {
+  .jd-stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .jd-dashboard {
+    flex: 1 0 auto;
+  }
+  .jd-dashboard-grid {
+    flex: 1 1 auto;
+    grid-template-rows: minmax(min-content, 0.8fr) minmax(min-content, 1.2fr);
+  }
+  .jd-active-body {
+    justify-content: center;
+  }
+  .jd-release-hero {
+    flex: 1 1 auto;
+  }
+  .jd-installed-list {
+    flex: 1 1 auto;
+  }
+  .jd-installed-list .jd-version-row {
+    flex: 1 1 0;
+    min-height: 54px;
+  }
+}
+
+.jd-area-active {
+  grid-area: active;
+}
+.jd-area-latest {
+  grid-area: latest;
+}
+.jd-area-launch {
+  grid-area: launch;
+}
+.jd-area-installed {
+  grid-area: installed;
+}
+
+@media (max-width: 900px) {
+  .jd-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'active'
+      'launch'
+      'latest'
+      'installed';
+  }
+}
+
+/* Compact spacing on shorter windows (e.g. the 1120x700 minimum) so all five
+   sections still fit without scrolling. */
+@media (max-height: 740px) {
+  .jd-dashboard {
+    gap: 12px;
+  }
+  .jd-dashboard-grid {
+    gap: 12px;
+  }
+  .jd-card > header {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .jd-card > div {
+    padding: 12px;
+  }
+}
+
+/* ---- glass card ---- */
+.jd-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 16, 25, 0.78) 0%, rgba(8, 8, 13, 0.84) 100%);
+  box-shadow:
+    0 24px 48px -24px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  animation: jd-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.jd-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.jd-card::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+}
+
+/* ---- header bits ---- */
+.jd-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8b93a3;
+  transition:
+    color 0.12s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jd-link-btn:hover {
+  color: #f7f9fb;
+}
+.jd-link-btn:active {
+  transform: scale(0.96);
+}
+
+.jd-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid;
+  padding: 2px 8px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.jd-tag--release {
+  border-color: rgba(255, 77, 90, 0.45);
+  background: rgba(208, 31, 46, 0.14);
+  color: #ffb3b8;
+}
+.jd-tag--offline {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+  color: #fde68a;
+}
+
+.jd-count-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 2px 8px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a9b1bf;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+/* ---- profile emblem ---- */
+.jd-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    145deg,
+    rgba(208, 31, 46, 0.38),
+    rgba(18, 18, 24, 0.92) 48%,
+    rgba(42, 79, 228, 0.42)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px -10px rgba(0, 0, 0, 0.8);
+  font-family: Anton, Impact, sans-serif;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.jd-emblem--sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ---- profile selector ---- */
+.jd-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px 12px;
+  text-align: left;
+  outline: none;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jd-select-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.045);
+}
+.jd-select-trigger:active {
+  transform: scale(0.995);
+}
+.jd-select-trigger:focus-visible {
+  border-color: rgba(201, 207, 218, 0.55);
+  box-shadow: 0 0 0 3px rgba(160, 170, 255, 0.12);
+}
+
+.jd-ready-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  color: #a7f3d0;
+  white-space: nowrap;
+}
+
+.jd-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  color: #a9b1bf;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.14s ease,
+    border-color 0.14s ease;
+}
+.jd-chevron--open {
+  transform: rotate(180deg);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---- dropdown menu ---- */
+.jd-menu {
+  position: fixed;
+  z-index: 80;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(20, 20, 30, 0.98) 0%, rgba(9, 9, 14, 0.98) 100%);
+  box-shadow:
+    0 26px 50px -16px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  padding: 6px;
+  animation: jd-pop-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+.jd-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 8px;
+  text-align: left;
+  color: #e6eaf0;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    transform 0.12s ease;
+}
+.jd-menu-item:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+.jd-menu-item:active {
+  transform: scale(0.99);
+}
+.jd-menu-item--active {
+  background: linear-gradient(90deg, rgba(208, 31, 46, 0.18), rgba(42, 79, 228, 0.15));
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.jd-menu-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(208, 31, 46, 0.85), rgba(42, 79, 228, 0.85));
+  color: #fff;
+  box-shadow: 0 0 12px -2px rgba(255, 255, 255, 0.25);
+}
+.jd-menu-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  color: #c9cfda;
+}
+
+/* ---- profile meta chips ---- */
+.jd-meta-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.028);
+  padding: 8px 9px;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+.jd-meta-chip:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.045);
+}
+.jd-meta-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.jd-meta-icon--red {
+  background: rgba(208, 31, 46, 0.16);
+  color: #ff8a92;
+}
+.jd-meta-icon--blue {
+  background: rgba(42, 79, 228, 0.18);
+  color: #9db0ff;
+}
+.jd-meta-icon--chrome {
+  background: rgba(255, 255, 255, 0.07);
+  color: #d7dce5;
+}
+
+/* ---- status pills + dots ---- */
+.jd-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.28);
+  padding: 3px 9px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #c9cfda;
+  white-space: nowrap;
+}
+.jd-status-pill--ready {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.08);
+  color: #a7f3d0;
+}
+.jd-status-pill--starting {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.08);
+  color: #fde68a;
+}
+.jd-status-pill--running {
+  border-color: rgba(255, 59, 70, 0.45);
+  background: rgba(208, 31, 46, 0.14);
+  color: #ffb3b8;
+}
+.jd-status-pill--error {
+  border-color: rgba(255, 59, 70, 0.5);
+  background: rgba(208, 31, 46, 0.14);
+  color: #ffb3b8;
+}
+.jd-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.jd-dot--green {
+  color: #34d399;
+  background: #34d399;
+}
+.jd-dot--red {
+  color: #ff4d5a;
+  background: #ff4d5a;
+  animation: jd-pulse-dot 1.4s ease-in-out infinite;
+}
+.jd-dot--amber {
+  color: #fbbf24;
+  background: #fbbf24;
+}
+.jd-dot--neutral {
+  color: #a9b1bf;
+  background: #a9b1bf;
+}
+
+/* ---- launch summary ---- */
+.jd-launch-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 9px 10px;
+}
+.jd-version-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(
+    145deg,
+    rgba(208, 31, 46, 0.32),
+    rgba(18, 18, 24, 0.92) 50%,
+    rgba(42, 79, 228, 0.36)
+  );
+  color: #f7f9fb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 18px -12px rgba(0, 0, 0, 0.8);
+}
+.jd-version-tile--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.jd-version-tile--active {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 16px -4px rgba(255, 77, 90, 0.35),
+    0 0 16px -4px rgba(91, 120, 255, 0.35);
+}
+
+.jd-account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  padding: 3px 8px 3px 4px;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    transform 0.12s ease;
+}
+.jd-account-chip:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.07);
+}
+.jd-account-chip:active {
+  transform: scale(0.97);
+}
+
+.jd-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(145deg, rgba(208, 31, 46, 0.62), rgba(42, 79, 228, 0.62));
+  font-family: Anton, Impact, sans-serif;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* ---- launch button ---- */
+.jd-launch-wrap {
+  filter: drop-shadow(0 12px 22px rgba(208, 31, 46, 0.16))
+    drop-shadow(0 12px 22px rgba(42, 79, 228, 0.16));
+  transition: filter 0.18s ease;
+}
+.jd-launch-wrap:hover {
+  filter: drop-shadow(0 14px 26px rgba(208, 31, 46, 0.26))
+    drop-shadow(0 14px 26px rgba(42, 79, 228, 0.26));
+}
+.jd-launch-wrap--running {
+  filter: drop-shadow(0 12px 24px rgba(208, 31, 46, 0.32));
+}
+.jd-launch-btn {
+  height: 64px;
+  width: 100%;
+  gap: 10px;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+}
+.jd-launch-wrap--disabled {
+  filter: none;
+}
+.jd-launch-wrap--disabled:hover {
+  filter: none;
+}
+.jd-launch-btn:disabled {
+  opacity: 0.42;
+  filter: grayscale(0.75);
+}
+.jd-launch-btn--starting {
+  color: #0a0a0f;
+  overflow: hidden;
+}
+.jd-launch-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(208, 31, 46, 0.42),
+    rgba(255, 90, 69, 0.34) 55%,
+    rgba(42, 79, 228, 0.42)
+  );
+  transition: width 0.2s linear;
+  pointer-events: none;
+  will-change: width;
+}
+.jd-launch-btn--running {
+  background: linear-gradient(90deg, #b3121f 0%, #ff4d38 55%, #2a4fe4 140%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* Production launch state has no numeric progress, so the starting state uses
+   a smooth indeterminate sweep instead of a fake percentage. */
+.jd-launch-fill--indeterminate {
+  width: 44%;
+  transition: none;
+  transform: translateX(-110%);
+  animation: jd-launch-sweep 1.7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+@keyframes jd-launch-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+/* ---- progress ---- */
+.jd-progress {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.jd-progress-fill {
+  position: relative;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d01f2e 0%, #ff5a45 48%, #7a6cff 82%, #2a4fe4 100%);
+  box-shadow: 0 0 14px rgba(255, 90, 69, 0.4);
+  transition: width 0.22s linear;
+  will-change: width;
+  overflow: hidden;
+}
+.jd-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 15%, rgba(255, 255, 255, 0.45) 50%, transparent 85%);
+  transform: translateX(-100%);
+  animation: jd-shimmer 1.9s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+.jd-progress-head {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.9) 35%, rgba(255, 130, 100, 0) 72%);
+  box-shadow:
+    0 0 12px 3px rgba(255, 110, 80, 0.85),
+    0 0 22px 6px rgba(120, 110, 255, 0.45);
+  transform: translateY(-50%);
+  transition: left 0.22s linear;
+  pointer-events: none;
+  will-change: left;
+}
+.jd-progress--indeterminate .jd-progress-fill {
+  width: 36%;
+  transition: none;
+  transform: translateX(-110%);
+  animation: jd-progress-sweep 1.55s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+@keyframes jd-progress-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(310%);
+  }
+}
+
+/* ---- banners / strips ---- */
+.jd-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(208, 31, 46, 0.4);
+  background: rgba(208, 31, 46, 0.1);
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #ff9aa2;
+  overflow-wrap: anywhere;
+}
+.jd-success-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: rgba(52, 211, 153, 0.07);
+  padding: 8px 10px;
+}
+.jd-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 3px 7px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #c9cfda;
+  white-space: nowrap;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.12s ease;
+}
+.jd-mini-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.jd-mini-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---- latest release ---- */
+.jd-release-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.16), transparent 45%),
+    linear-gradient(
+      145deg,
+      rgba(208, 31, 46, 0.36),
+      rgba(18, 18, 24, 0.94) 50%,
+      rgba(42, 79, 228, 0.4)
+    );
+  color: #f7f9fb;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 24px -14px rgba(0, 0, 0, 0.9);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.jd-release-tile--installing {
+  border-color: rgba(255, 150, 120, 0.35);
+  animation: jd-tile-glow 2.2s ease-in-out infinite;
+}
+.jd-install-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.22));
+  padding: 11px 12px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.jd-stage-text {
+  display: inline-block;
+  animation: jd-fade-in 0.3s ease both;
+}
+.jd-num {
+  font-variant-numeric: tabular-nums;
+}
+.jd-state-in {
+  animation: jd-state-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- installed versions ---- */
+.jd-version-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 8px 10px;
+  text-align: left;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s ease;
+}
+.jd-version-row:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(2px);
+}
+.jd-version-row:active {
+  transform: translateX(2px) scale(0.99);
+}
+.jd-version-row:disabled {
+  opacity: 0.62;
+}
+.jd-version-row:disabled:hover {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  transform: none;
+}
+.jd-version-row:disabled:hover .jd-version-radio {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: transparent;
+}
+.jd-version-row--active {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    90deg,
+    rgba(208, 31, 46, 0.16),
+    rgba(255, 255, 255, 0.035) 48%,
+    rgba(42, 79, 228, 0.16)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 20px -14px rgba(208, 31, 46, 0.5);
+}
+.jd-version-row--active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ff4d5a, #5b78ff);
+  box-shadow: 0 0 8px rgba(255, 77, 90, 0.6);
+}
+.jd-version-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d01f2e, #2a4fe4);
+  color: #fff;
+  box-shadow: 0 0 12px -2px rgba(255, 255, 255, 0.3);
+}
+.jd-version-radio {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+.jd-version-row:hover .jd-version-radio {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+}
+.jd-type-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  border: 1px solid;
+  padding: 1px 5px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.jd-type-badge--release {
+  border-color: rgba(255, 77, 90, 0.45);
+  background: rgba(208, 31, 46, 0.12);
+  color: #ff9aa2;
+}
+.jd-type-badge--snapshot {
+  border-color: rgba(91, 120, 255, 0.45);
+  background: rgba(42, 79, 228, 0.14);
+  color: #a9b8ff;
+}
+
+/* ---- offline accounts ---- */
+.jd-offline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(236px, 0.82fr);
+  align-items: center;
+  gap: 14px;
+}
+.jd-offline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.jd-offline-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.jd-offline-empty {
+  grid-column: 1 / 3;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.018);
+  padding: 7px 12px;
+}
+.jd-offline-empty .jd-empty-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 0;
+}
+.jd-account-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    90deg,
+    rgba(208, 31, 46, 0.12),
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(42, 79, 228, 0.12)
+  );
+  padding: 8px 10px;
+}
+.jd-account-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 77, 90, 0.28);
+  background: rgba(208, 31, 46, 0.08);
+  color: #ff9aa2;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.jd-account-delete:hover {
+  border-color: rgba(255, 77, 90, 0.65);
+  background: rgba(208, 31, 46, 0.22);
+  color: #fff;
+  box-shadow: 0 6px 16px -10px rgba(208, 31, 46, 0.8);
+}
+.jd-account-delete:active {
+  transform: scale(0.96);
+}
+.jd-account-delete:focus-visible,
+.jd-confirm-btn:focus-visible {
+  outline: 2px solid rgba(255, 154, 162, 0.7);
+  outline-offset: 2px;
+}
+.jd-account-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 77, 90, 0.38);
+  background: linear-gradient(90deg, rgba(208, 31, 46, 0.18), rgba(208, 31, 46, 0.05));
+  padding: 8px 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.jd-confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(208, 31, 46, 0.22);
+  color: #ffb3b9;
+}
+.jd-confirm-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: #d7dce4;
+}
+.jd-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-family: 'Saira Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.12s ease;
+}
+.jd-confirm-btn:active {
+  transform: scale(0.96);
+}
+.jd-confirm-btn--cancel {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c9cfda;
+}
+.jd-confirm-btn--cancel:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.jd-confirm-btn--delete {
+  border: 1px solid rgba(255, 77, 90, 0.62);
+  background: rgba(208, 31, 46, 0.34);
+  color: #fff;
+}
+.jd-confirm-btn--delete:hover {
+  background: rgba(208, 31, 46, 0.58);
+  box-shadow: 0 6px 16px -10px rgba(208, 31, 46, 0.9);
+}
+@media (max-width: 1000px) {
+  .jd-offline-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  }
+  .jd-offline-chips {
+    grid-column: 1 / -1;
+  }
+  .jd-offline-empty {
+    grid-column: 1 / 2;
+  }
+}
+.jd-account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 3px 9px 3px 4px;
+  font-size: 11px;
+  color: #c9cfda;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+.jd-account-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f7f9fb;
+}
+.jd-account-pill:active {
+  transform: scale(0.97);
+}
+.jd-account-pill--active {
+  border-color: rgba(255, 77, 90, 0.55);
+  background: rgba(208, 31, 46, 0.14);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(42, 79, 228, 0.18),
+    0 6px 16px -10px rgba(208, 31, 46, 0.6);
+}
+
+.jd-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.jd-input-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6e7684;
+  pointer-events: none;
+}
+.jd-input {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 8px 10px 8px 30px;
+  font-size: 12px;
+  color: #e6eaf0;
+  outline: none;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+.jd-input::placeholder {
+  color: #6e7684;
+}
+.jd-input:focus {
+  border-color: rgba(201, 207, 218, 0.55);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 3px rgba(160, 170, 255, 0.1);
+}
+.jd-add-btn {
+  height: 36px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  gap: 5px;
+  font-size: 14px;
+}
+.jd-offline-error {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(208, 31, 46, 0.4);
+  background: rgba(208, 31, 46, 0.1);
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #ff9aa2;
+  overflow-wrap: anywhere;
+}
+
+/* ---- empty states ---- */
+.jd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.018);
+  padding: 16px 14px;
+}
+.jd-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c9cfda;
+}
+
+/* ---- animations ---- */
+@keyframes jd-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jd-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jd-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jd-tile-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 12px 24px -14px rgba(0, 0, 0, 0.9),
+      0 0 0 0 rgba(255, 110, 80, 0.0);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 12px 24px -14px rgba(0, 0, 0, 0.9),
+      0 0 22px -2px rgba(255, 110, 80, 0.4),
+      0 0 22px -4px rgba(91, 120, 255, 0.35);
+  }
+}
+@keyframes jd-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes jd-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes jd-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px currentColor;
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 3px currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jd-card,
+  .jd-card *,
+  .jd-state-in {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+  }
+  .jd-progress--indeterminate .jd-progress-fill,
+  .jd-launch-fill--indeterminate {
+    animation: none !important;
+    transform: none !important;
+  }
+  .jd-progress--indeterminate .jd-progress-fill {
+    width: 100%;
+  }
+  .jd-launch-fill--indeterminate {
+    width: 100%;
+    opacity: 0.35;
+  }
+  .jd-dot--red,
+  .jd-release-tile--installing {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Large / full-screen tier
+   On spacious windows (e.g. 1920x1080 full screen) the same five sections
+   scale up their typography, controls and tiles so the filled board feels
+   deliberate instead of stretched. Smaller windows keep the base sizing.
+   ========================================================================== */
+@media (min-width: 1500px) and (min-height: 960px) {
+  .jd-dashboard {
+    gap: 18px;
+  }
+  .jd-dashboard-grid {
+    gap: 18px;
+    grid-template-rows: minmax(min-content, 0.8fr) minmax(min-content, 1.2fr);
+  }
+
+  /* cards + headers */
+  .jd-card {
+    border-radius: 18px;
+  }
+  .jd-card > header {
+    padding: 13px 24px;
+  }
+  .jd-card > header h2 {
+    font-size: 15px;
+  }
+  .jd-card > header > div:first-child > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .jd-card > div {
+    padding: 20px 24px;
+  }
+  .jd-link-btn {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .jd-link-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .jd-tag,
+  .jd-count-pill {
+    padding: 3px 11px;
+    font-size: 11px;
+  }
+  .jd-status-pill {
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+  .jd-status-pill svg {
+    width: 13px;
+    height: 13px;
+  }
+  .jd-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  /* empty states */
+  .jd-empty {
+    gap: 9px;
+    padding: 26px 22px;
+  }
+  .jd-empty .jd-empty-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    border-radius: 14px;
+  }
+  .jd-empty .jd-empty-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .jd-empty .font-display {
+    font-size: 23px;
+  }
+  .jd-empty p:not(.font-display) {
+    max-width: 320px;
+    font-size: 13px;
+  }
+  .jd-empty .btn-chrome,
+  .jd-empty .btn-ghost {
+    height: 46px;
+    margin-top: 4px;
+    padding-left: 22px;
+    padding-right: 22px;
+    font-size: 17px;
+  }
+
+  /* active profile */
+  .jd-active-body {
+    gap: 18px;
+  }
+  .jd-select-trigger {
+    gap: 16px;
+    border-radius: 15px;
+    padding: 15px 18px;
+  }
+  .jd-emblem {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    font-size: 26px;
+  }
+  .jd-select-trigger .font-display {
+    font-size: 27px;
+  }
+  .jd-ready-tag {
+    font-size: 11px;
+  }
+  .jd-select-trigger .font-mono {
+    font-size: 12.5px;
+  }
+  .jd-chevron {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .jd-chevron svg {
+    width: 21px;
+    height: 21px;
+  }
+  .jd-active-body > .grid {
+    gap: 12px;
+  }
+  .jd-meta-chip {
+    gap: 11px;
+    border-radius: 12px;
+    padding: 13px 14px;
+  }
+  .jd-meta-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .jd-meta-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .jd-meta-chip .font-label {
+    font-size: 11px;
+  }
+  .jd-meta-chip .font-mono {
+    font-size: 14px;
+  }
+
+  /* launch */
+  .jd-launch-summary {
+    gap: 14px;
+    border-radius: 14px;
+    padding: 13px 16px;
+  }
+  .jd-launch-summary .jd-version-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+  }
+  .jd-launch-summary .jd-version-tile svg {
+    width: 24px;
+    height: 24px;
+  }
+  .jd-launch-title {
+    font-size: 22px;
+  }
+  .jd-launch-sub {
+    margin-top: 5px;
+    font-size: 12.5px;
+  }
+  .jd-account-chip {
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+  }
+  .jd-launch-summary .jd-avatar {
+    width: 29px !important;
+    height: 29px !important;
+    font-size: 13px !important;
+  }
+  .jd-account-chip-name {
+    max-width: 150px;
+    font-size: 13px;
+  }
+  .jd-account-chip > svg {
+    width: 15px;
+    height: 15px;
+  }
+  .jd-launch-btn {
+    gap: 14px;
+    height: 92px;
+    font-size: 36px;
+  }
+  .jd-launch-btn svg {
+    width: 30px;
+    height: 30px;
+  }
+  .jd-progress {
+    height: 9px;
+  }
+  .jd-progress-head {
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+  }
+  .jd-launch-pct {
+    font-size: 13px;
+  }
+  .jd-launch-footer {
+    font-size: 12px;
+  }
+  .jd-launch-footer .label {
+    font-size: 12px !important;
+  }
+  .jd-no-account-text {
+    font-size: 14px;
+  }
+  .jd-area-launch .jd-error-banner,
+  .jd-area-latest .jd-error-banner {
+    gap: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+
+  /* latest release */
+  .jd-release-hero {
+    gap: 18px;
+  }
+  .jd-release-tile {
+    width: 76px;
+    height: 76px;
+    border-radius: 17px;
+  }
+  .jd-release-tile svg {
+    width: 34px;
+    height: 34px;
+  }
+  .jd-release-version {
+    font-size: 48px;
+  }
+  .jd-release-sub {
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .jd-success-strip {
+    gap: 12px;
+    border-radius: 12px;
+    padding: 13px 16px;
+  }
+  .jd-success-strip .font-label {
+    font-size: 14px;
+  }
+  .jd-success-strip > span > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .jd-mini-btn {
+    gap: 6px;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+  .jd-mini-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .jd-install-box {
+    gap: 13px;
+    border-radius: 13px;
+    padding: 16px 18px;
+  }
+  .jd-install-box .font-label,
+  .jd-install-box .jd-num {
+    font-size: 13px;
+  }
+  .jd-install-box .jd-progress {
+    height: 10px;
+  }
+  .jd-install-box .jd-progress-head {
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+  }
+  .jd-install-box svg.animate-spin {
+    width: 16px;
+    height: 16px;
+  }
+  .jd-install-btn {
+    height: 58px;
+    gap: 10px;
+    font-size: 21px;
+  }
+  .jd-install-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  .jd-retry-btn {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  /* installed versions */
+  .jd-installed-list {
+    gap: 12px;
+  }
+  .jd-installed-list .jd-version-row {
+    gap: 14px;
+    min-height: 84px;
+    border-radius: 13px;
+    padding: 12px 16px;
+  }
+  .jd-version-tile--sm {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+  }
+  .jd-version-tile--sm svg {
+    width: 20px;
+    height: 20px;
+  }
+  .jd-version-row .font-mono {
+    font-size: 16px;
+  }
+  .jd-version-row .jd-type-badge {
+    padding: 2px 7px;
+    font-size: 10px;
+  }
+  .jd-version-date {
+    font-size: 12px;
+  }
+  .jd-version-check {
+    width: 26px;
+    height: 26px;
+  }
+  .jd-version-check svg {
+    width: 15px;
+    height: 15px;
+  }
+  .jd-version-radio {
+    width: 20px;
+    height: 20px;
+  }
+  .jd-installed-hint {
+    font-size: 12px;
+  }
+
+  /* offline accounts */
+  .jd-offline-layout {
+    gap: 20px;
+  }
+  .jd-account-hero {
+    gap: 14px;
+    min-height: 84px;
+    border-radius: 14px;
+    padding: 13px 16px;
+  }
+  .jd-account-hero .jd-avatar {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 11px;
+    font-size: 23px !important;
+  }
+  .jd-hero-name {
+    font-size: 24px;
+  }
+  .jd-hero-sub {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+  .jd-account-delete {
+    gap: 7px;
+    height: 38px;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .jd-account-delete svg {
+    width: 15px;
+    height: 15px;
+  }
+  .jd-account-confirm {
+    gap: 10px;
+    min-height: 84px;
+    border-radius: 14px;
+    padding: 13px 16px;
+  }
+  .jd-confirm-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .jd-confirm-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .jd-confirm-text {
+    font-size: 13px;
+  }
+  .jd-confirm-btn {
+    gap: 6px;
+    height: 38px;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .jd-confirm-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .jd-offline-chips {
+    gap: 10px;
+  }
+  .jd-account-pill {
+    gap: 8px;
+    padding: 5px 13px 5px 5px;
+    font-size: 14px;
+  }
+  .jd-account-pill .jd-avatar {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 9px;
+    font-size: 12px !important;
+  }
+  .jd-pill-name {
+    max-width: 150px;
+  }
+  .jd-account-pill > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .jd-input {
+    border-radius: 12px;
+    padding: 14px 14px 14px 38px;
+    font-size: 15px;
+  }
+  .jd-input-icon {
+    left: 13px;
+    width: 17px;
+    height: 17px;
+  }
+  .jd-add-btn {
+    gap: 7px;
+    height: 50px;
+    padding: 0 20px;
+    font-size: 18px;
+  }
+  .jd-add-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .jd-offline-empty {
+    gap: 14px;
+    min-height: 84px;
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .jd-offline-empty .jd-empty-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .jd-offline-empty .jd-empty-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .jd-offline-empty-title {
+    font-size: 22px;
+  }
+  .jd-offline-empty-sub {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .jd-offline-error {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  /* dropdown menus */
+  .jd-menu {
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .jd-menu > p {
+    padding: 4px 8px 8px !important;
+    font-size: 11px !important;
+  }
+  .jd-menu-item {
+    gap: 12px;
+    padding: 10px;
+  }
+  .jd-emblem--sm {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+  .jd-menu-item .font-display {
+    font-size: 19px;
+  }
+  .jd-menu-item .jd-avatar {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 14px !important;
+  }
+  .jd-menu-item .font-label {
+    font-size: 15px !important;
+  }
+  .jd-menu-item .font-mono {
+    font-size: 12px;
+  }
+  .jd-menu-add {
+    width: 30px;
+    height: 30px;
+  }
+  .jd-menu-check {
+    width: 26px;
+    height: 26px;
+  }
+}
